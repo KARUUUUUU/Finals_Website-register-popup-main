@@ -7,6 +7,7 @@ import Logo from './Logo';
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/beverages', label: 'Drinks' },
+  { to: '/pastries', label: 'Pastries' },
   { to: '/merchandise', label: 'Merch' },
 ];
 // Locations live behind the logo: the brand links to /about-us.

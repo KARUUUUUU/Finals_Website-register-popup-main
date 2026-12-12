@@ -18,7 +18,7 @@ import '../css_files/DrinkDetail.css';
 function DrinkDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem, openCart } = useShop();
+  const { addItem, openCart, buyNow } = useShop();
   const [quantity, setQuantity] = useState(1);
 
   const drink = beverages.find((b) => b.id === id);
@@ -43,9 +43,11 @@ function DrinkDetail() {
   const related = beverages.filter((b) => b.id !== drink.id).slice(0, 4);
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/beverages'));
 
+  const line = { productId: drink.id, name: drink.name, price: drink.price, image: drink.canImage };
+  // Add to cart opens the cart; Buy now skips the cart and checks out this drink alone
   const add = async (thenCheckout) => {
-    const ok = await addItem({ productId: drink.id, name: drink.name, price: drink.price, image: drink.canImage }, quantity);
-    if (ok) (thenCheckout ? navigate('/checkout') : openCart());
+    if (thenCheckout) return buyNow(line, quantity);
+    if (await addItem(line, quantity)) openCart();
   };
 
   return (

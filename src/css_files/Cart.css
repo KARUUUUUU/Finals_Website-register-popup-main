@@ -150,3 +150,30 @@
   .eh-cartpage .eh-line { grid-template-columns: 64px 1fr auto; }
   .eh-cartpage .eh-line__img { width: 64px; height: 64px; }
 }
+
+/* Checkout: notice shown for a Buy now (single item, cart untouched) */
+.eh-buynow-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 4px 0 22px;
+  padding: 12px 16px;
+  border: 1px solid var(--eh-line-strong);
+  background: rgba(0, 255, 246, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+}
+.eh-buynow-note > svg { flex: none; color: var(--eh-cyan); }
+.eh-buynow-note > span { flex: 1 1 320px; }
+.eh-buynow-note strong { color: var(--eh-cyan); }
+.eh-buynow-note__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--eh-yellow);
+  text-decoration: none;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.eh-buynow-note__link:hover { text-shadow: 0 0 8px rgba(255, 251, 0, 0.6); }

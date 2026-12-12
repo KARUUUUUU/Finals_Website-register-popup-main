@@ -8,7 +8,7 @@ import SafeImg from './SafeImg';
 // Whole word only, so "Stainless Steel" doesn't count as a tee.
 export const needsSize = (product) => /\btees?\b/i.test(`${product?.type || ''} ${product?.name || ''}`);
 
-// One card for both menus. Both link to their product page; "Add" opens the quantity popup.
+// One card per menu (merch, drinks, pastries). Each links to its product page; "Add" opens the quantity popup.
 export const MerchCard = ({ product }) => {
   const { openQuickAdd } = useShop();
   const image = productImage(product);
@@ -68,6 +68,35 @@ export const DrinkCard = ({ drink }) => {
               <FiPlus size={14} /> Add
             </button>
             <button className="eh-add eh-add--buy" onClick={() => openQuickAdd(line, 'buy')} aria-label={`Buy ${drink.name} now`}>
+              <FiZap size={13} /> Buy now
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+};
+
+export const PastryCard = ({ pastry }) => {
+  const { openQuickAdd } = useShop();
+  const to = `/pastries/${pastry.id}`;
+  const line = { productId: pastry.id, name: pastry.name, price: pastry.price, image: pastry.image };
+  return (
+    <article className="eh-card" style={{ '--accent': pastry.color }}>
+      <Link to={to} className="eh-card__media eh-card__media--pastry">
+        <img src={pastry.image} alt={pastry.name} loading="lazy" />
+        {pastry.featured && <span className="eh-card__featured"><FiStar size={11} /> Featured</span>}
+      </Link>
+      <div className="eh-card__body">
+        <Link to={to} className="eh-card__name">{pastry.name}</Link>
+        <span className="eh-card__tag">{pastry.category}</span>
+        <div className="eh-card__foot">
+          <span className="eh-price">{formatPrice(pastry.price)}</span>
+          <div className="eh-card__actions">
+            <button className="eh-add" onClick={() => openQuickAdd(line)} aria-label={`Add ${pastry.name} to cart`}>
+              <FiPlus size={14} /> Add
+            </button>
+            <button className="eh-add eh-add--buy" onClick={() => openQuickAdd(line, 'buy')} aria-label={`Buy ${pastry.name} now`}>
               <FiZap size={13} /> Buy now
             </button>
           </div>

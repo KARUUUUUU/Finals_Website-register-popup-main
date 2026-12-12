@@ -1,0 +1,68 @@
+/* Pastries: menu page, cards and product page */
+.eh-page.eh-pastries,
+.eh-page.eh-pastry-pdp { --eh-page-bg: url('../Images/background.jpg'); }
+
+/* Card picture: dark panel lit in the pastry's own colour (--accent) */
+.eh-card__media--pastry {
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--accent, #00fff6) 22%, transparent), transparent 62%),
+    rgba(255, 255, 255, 0.03);
+}
+.eh-card__media--pastry img {
+  padding: 14%;
+  transition: transform 0.4s ease, filter 0.4s ease;
+}
+.eh-card:hover .eh-card__media--pastry img {
+  transform: scale(1.06) translateY(-4px);
+  filter: brightness(1.15) drop-shadow(0 0 12px color-mix(in srgb, var(--accent, #00fff6) 45%, transparent));
+}
+
+/* Product page picture: dark instead of the white merch photo frame */
+.eh-pdp .eh-pastry-pdp__frame {
+  background:
+    radial-gradient(circle at 50% 56%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%),
+    var(--eh-panel);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.eh-pdp .eh-pastry-pdp__frame img { padding: 12%; }
+
+/* Allergen chips */
+.eh-allergens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.eh-allergens li {
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.78rem;
+}
+
+/* "Pairs well with" drink */
+.eh-pairing {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--eh-line);
+  background: rgba(0, 255, 246, 0.04);
+}
+.eh-pairing__img { display: block; height: 64px; }
+.eh-pairing__img img { width: 100%; height: 100%; object-fit: contain; }
+.eh-pairing__text { display: grid; gap: 2px; min-width: 0; }
+.eh-pairing__text span {
+  font-family: var(--eh-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--eh-cyan);
+}
+.eh-pairing__text a { color: #fff; text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eh-pairing__text a:hover { color: var(--eh-yellow); }
+.eh-pairing__text small { color: var(--eh-muted); }
+.eh-pairing .eh-add { width: auto; padding-inline: 14px; }
+
+/* Ten pastries: two even rows of five on wide screens (merch uses six) */
+@media (min-width: 1500px) {
+  .eh-shop.eh-pastries .eh-grid:not(.eh-grid--4) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

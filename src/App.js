@@ -14,6 +14,8 @@ import Beverages from './components/Beverages';
 import Merchandise from './components/Merchandise';
 import ProductDetail from './components/ProductDetail';
 import DrinkDetail from './components/DrinkDetail';
+import Pastries from './components/Pastries';
+import PastryDetail from './components/PastryDetail';
 import Cart from './components/Cart';
 import Checkout from './components/Checkout';
 import AuthPage from './components/AuthPage';
@@ -45,6 +47,8 @@ const App = () => {
           <Route path="/about-us" element={<AboutUs />} />
           <Route path="/beverages" element={<Beverages />} />
           <Route path="/beverages/:id" element={<DrinkDetail />} />
+          <Route path="/pastries" element={<Pastries />} />
+          <Route path="/pastries/:id" element={<PastryDetail />} />
           <Route path="/merchandise" element={<Merchandise />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />

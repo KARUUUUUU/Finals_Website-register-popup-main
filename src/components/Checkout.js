@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import { FiCheckCircle, FiLock, FiMapPin, FiTruck } from 'react-icons/fi';
+import { FiCheckCircle, FiLock, FiMapPin, FiTruck, FiZap, FiShoppingBag } from 'react-icons/fi';
 import { useShop } from '../context/ShopContext';
 import { API_URL, formatPrice, FREE_DELIVERY_MIN, DELIVERY_FEE } from '../api';
 import SafeImg from './SafeImg';
@@ -16,7 +16,14 @@ const STORES = [
 ];
 
 const Checkout = () => {
-  const { user, items, subtotal, clearCart, openLogin, openSignUp } = useShop();
+  const { user, items: cartItems, count: cartCount, clearCart, openLogin, openSignUp } = useShop();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Buy now sends a single item in the page state; otherwise this checks out the cart.
+  const buyNowItems = location.state?.buyNow;
+  const isBuyNow = Array.isArray(buyNowItems) && buyNowItems.length > 0;
+  const items = isBuyNow ? buyNowItems : cartItems;
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const [fulfillment, setFulfillment] = useState('pickup');
   const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', store: STORES[0], notes: '' });
   const [placing, setPlacing] = useState(false);
@@ -41,9 +48,15 @@ const Checkout = () => {
         fulfillment,
         store: fulfillment === 'pickup' ? form.store : null,
         items,
+        source: isBuyNow ? 'buyNow' : 'cart',
       });
       setOrder(data.order);
-      clearCart();
+      if (isBuyNow) {
+        // Drop the item from the page state so a refresh or Back can't re-buy it
+        navigate('/checkout', { replace: true, state: null });
+      } else {
+        clearCart();
+      }
       window.scrollTo(0, 0);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Could not place your order');
@@ -96,6 +109,18 @@ const Checkout = () => {
       <div className="eh-container">
         <span className="eh-kicker">Secure checkout</span>
         <h1 className="eh-title">Checkout</h1>
+        {isBuyNow && (
+          <div className="eh-buynow-note">
+            <FiZap />
+            <span>
+              <strong>Buy now:</strong> you’re checking out just this item. It won’t be added to your cart
+              {cartCount > 0 ? `, and ${cartCount === 1 ? 'the item in your cart stays' : `the ${cartCount} items in your cart stay`} there.` : '.'}
+            </span>
+            {cartCount > 0 && (
+              <Link to="/checkout" className="eh-buynow-note__link"><FiShoppingBag /> Check out cart instead</Link>
+            )}
+          </div>
+        )}
 
         <div className="eh-cartpage__grid">
           {!user ? (

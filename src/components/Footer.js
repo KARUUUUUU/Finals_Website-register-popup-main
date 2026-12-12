@@ -27,6 +27,7 @@ const Footer = () => (
           <h4>Shop</h4>
           <ul>
             <li><Link to="/beverages">Drinks menu</Link></li>
+            <li><Link to="/pastries">Pastries</Link></li>
             <li><Link to="/merchandise">Merchandise</Link></li>
             <li><Link to="/cart">Cart</Link></li>
             <li><Link to="/checkout">Checkout</Link></li>

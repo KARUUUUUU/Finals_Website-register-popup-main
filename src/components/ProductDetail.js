@@ -16,7 +16,7 @@ const COLORS = ['black', 'white'];
 function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem, openCart } = useShop();
+  const { addItem, openCart, buyNow } = useShop();
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
@@ -78,14 +78,16 @@ function ProductDetail() {
     }
     const variant = [hasSizes ? size : null, hasColors ? color[0].toUpperCase() + color.slice(1) : null]
       .filter(Boolean).join(' · ');
-    const ok = await addItem({
+    const line = {
       productId: product._id,
       name: product.name,
       price: product.price,
       image: images[0],
       size: variant || null,
-    }, quantity);
-    if (ok) (thenGo ? navigate('/checkout') : openCart());
+    };
+    // Buy now skips the cart and checks out this item alone
+    if (thenGo) return buyNow(line, quantity);
+    if (await addItem(line, quantity)) openCart();
   };
 
   return (

@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import { API_URL } from '../api';
+import { API_URL, CURRENCY } from '../api';
 
 // Shared shop state: who is signed in, the cart, and which overlay is open.
 // Signing in happens on its own page (/signin, /signup); openLogin/openSignUp go there
@@ -12,6 +12,8 @@ import { API_URL } from '../api';
 
 const ShopContext = createContext(null);
 const GUEST_KEY = 'eh_guest_cart';
+const CURRENCY_KEY = 'eh_guest_cart_currency';
+const PHP_TO_JPY = 2.6; // the rate used when the shop switched from pesos to yen
 
 const readUser = () => {
   const name = localStorage.getItem('userName');
@@ -21,7 +23,15 @@ const readUser = () => {
 
 const readGuestCart = () => {
   try {
-    return JSON.parse(localStorage.getItem(GUEST_KEY)) || [];
+    const cart = JSON.parse(localStorage.getItem(GUEST_KEY)) || [];
+    // Guest carts saved before the switch to yen hold peso prices: convert them once.
+    if (localStorage.getItem(CURRENCY_KEY) !== CURRENCY) {
+      const converted = cart.map((i) => ({ ...i, price: Math.round((i.price * PHP_TO_JPY) / 10) * 10 }));
+      localStorage.setItem(GUEST_KEY, JSON.stringify(converted));
+      localStorage.setItem(CURRENCY_KEY, CURRENCY);
+      return converted;
+    }
+    return cart;
   } catch {
     return [];
   }
@@ -84,6 +94,20 @@ export function ShopProvider({ children }) {
     setUser(next);
     toast.success(message || `Welcome, ${name}!`);
   }, []);
+
+  // Buy now: straight to checkout with only this item. It never goes into the cart;
+  // the item rides along in the page's history state, so a refresh keeps it.
+  const buyNow = useCallback((product, quantity = 1) => {
+    const line = {
+      productId: String(product.productId),
+      name: product.name,
+      price: Number(product.price),
+      image: product.image,
+      size: product.size || null,
+    };
+    setCartOpen(false);
+    navigate('/checkout', { state: { buyNow: [{ ...line, _id: lineKey(line.productId, line.size), quantity }] } });
+  }, [navigate]);
 
   const signOut = useCallback(() => {
     ['token', 'userName', 'userId'].forEach((key) => localStorage.removeItem(key));
@@ -155,7 +179,7 @@ export function ShopProvider({ children }) {
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
     return {
       user, signOut,
-      items, count, subtotal, addItem, updateQuantity, removeItem, clearCart,
+      items, count, subtotal, addItem, updateQuantity, removeItem, clearCart, buyNow,
       cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
       completeSignIn,
       openLogin: () => goToAuth('/signin'), openSignUp: () => goToAuth('/signup'),
@@ -163,7 +187,7 @@ export function ShopProvider({ children }) {
       openQuickAdd: (product, mode = 'add') => setQuickAdd({ product, mode, key: Date.now() }),
       closeQuickAdd: () => setQuickAdd(null),
     };
-  }, [user, signOut, items, addItem, updateQuantity, removeItem, clearCart, cartOpen, quickAdd, completeSignIn, goToAuth]);
+  }, [user, signOut, items, addItem, updateQuantity, removeItem, clearCart, cartOpen, quickAdd, completeSignIn, goToAuth, buyNow]);
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }

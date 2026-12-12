@@ -50,6 +50,8 @@ const AuthPage = () => {
   const mode = location.pathname === '/signup' ? 'signup' : 'signin';
   const from = location.state?.from;
   const returnTo = from ? `${from.pathname}${from.search || ''}` : '/';
+  // Keep the page's own state (e.g. a Buy now item at checkout) when sending them back
+  const returnState = from?.state ?? null;
 
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [status, setStatus] = useState(''); // '' when idle, otherwise the loading label
@@ -98,7 +100,7 @@ const AuthPage = () => {
         setStatus('Signing in…');
       }
       await signInWith(email, form.password);
-      navigate(returnTo, { replace: true });
+      navigate(returnTo, { replace: true, state: returnState });
     } catch (err) {
       setStatus('');
       setError(errorText(err, mode === 'signup' ? 'Could not create your account.' : 'Could not sign you in.'));
@@ -106,7 +108,7 @@ const AuthPage = () => {
   };
 
   // Already signed in (e.g. opened /signin from history): go where they were headed.
-  if (user && !loading) return <Navigate to={returnTo} replace />;
+  if (user && !loading) return <Navigate to={returnTo} replace state={returnState} />;
 
   const tabState = { state: location.state, replace: true };
 
@@ -134,7 +136,7 @@ const AuthPage = () => {
         <section className={`eh-panel eh-auth__card ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
           <span className="eh-auth__progress" aria-hidden="true" />
 
-          <button type="button" className="eh-back eh-auth__back" onClick={() => navigate(returnTo)} disabled={loading}>
+          <button type="button" className="eh-back eh-auth__back" onClick={() => navigate(returnTo, { state: returnState })} disabled={loading}>
             <FiArrowLeft /> Back
           </button>
 

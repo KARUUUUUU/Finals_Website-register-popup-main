@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { FiX, FiShoppingCart, FiZap } from 'react-icons/fi';
 import { useShop } from '../context/ShopContext';
 import { formatPrice } from '../api';
@@ -10,8 +9,7 @@ import SafeImg from './SafeImg';
 // Clicking the greyed-out page around it doesn't close it: the popup shakes and glows red instead.
 const QuickAddPanel = ({ product, mode, onClose }) => {
   const buying = mode === 'buy';
-  const { addItem } = useShop();
-  const navigate = useNavigate();
+  const { addItem, buyNow } = useShop();
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
   // Each outside click bumps `nudges`, which remounts the panel so the shake restarts even mid-shake
@@ -24,14 +22,18 @@ const QuickAddPanel = ({ product, mode, onClose }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  // Add to cart; in "Buy now" mode also go straight to checkout (same as the product page)
+  // "Add" puts it in the cart; "Buy now" goes straight to checkout with only this item
   const confirm = async () => {
+    if (buying) {
+      onClose();
+      buyNow(product, qty);
+      return;
+    }
     setBusy(true);
     const ok = await addItem(product, qty);
     setBusy(false);
     if (!ok) return;
     onClose();
-    if (buying) navigate('/checkout');
   };
 
   const onBackdrop = (e) => {
