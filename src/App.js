@@ -1,78 +1,69 @@
-import React, { useState } from 'react';
-import './css_files/App.css'; // Global styles
+import React, { useEffect, useState } from 'react';
+import './css_files/App.css';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
-import CustomNavbar from './components/Navbar'; 
-import Home from './components/Home';
-import AboutUs from './components/AboutUs';
-import Login from './components/Login';
-import SignUp from './components/Sign-up';
-import Beverages from './components/Beverages';
-import Merchandise from './components/Merchandise';
-import ProductDetail from './components/ProductDetail'; // Import ProductDetail component
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { ShopProvider } from './context/ShopContext';
+import CustomNavbar from './components/Navbar';
+import CartDrawer from './components/CartDrawer';
+import QuickAdd from './components/QuickAdd';
+import Footer from './components/Footer';
+import Home from './components/Home';
+import AboutUs from './components/AboutUs';
+import Beverages from './components/Beverages';
+import Merchandise from './components/Merchandise';
+import ProductDetail from './components/ProductDetail';
+import DrinkDetail from './components/DrinkDetail';
+import Cart from './components/Cart';
+import Checkout from './components/Checkout';
+import AuthPage from './components/AuthPage';
+// Loaded last so the shared shop styles win over the older page stylesheets.
+import './css_files/theme.css';
 
 const App = () => {
   const location = useLocation();
   const [glitch, setGlitch] = useState(false);
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
 
   const handleEnterCafeClick = () => {
     setGlitch(true);
-    setTimeout(() => {
-      setGlitch(false);
-    }, 500); 
+    setTimeout(() => setGlitch(false), 500);
   };
 
-  const openLogin = () => {
-    setIsLoginOpen(true);
-    setIsSignUpOpen(false);
-  };
-
-  const openSignUp = () => {
-    setIsSignUpOpen(true);
-    setIsLoginOpen(false);
-  };
-
-  const closeModals = () => {
-    setIsLoginOpen(false);
-    setIsSignUpOpen(false);
-  };
+  // Start each new page at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   return (
     <div className={`app ${glitch ? 'glitch' : ''}`}>
       <CustomNavbar />
-      <div className="centered-container">
+      <CartDrawer />
+      <QuickAdd />
+      <main className="centered-container">
         <Routes location={location}>
           <Route path="/" element={<Home onEnterCafeClick={handleEnterCafeClick} />} />
-          <Route 
-            path="/login" 
-            element={<Login isOpen={isLoginOpen} onClose={closeModals} onSignUp={openSignUp} />} 
-          />
           <Route path="/about-us" element={<AboutUs />} />
           <Route path="/beverages" element={<Beverages />} />
+          <Route path="/beverages/:id" element={<DrinkDetail />} />
           <Route path="/merchandise" element={<Merchandise />} />
-          <Route path="/product/:id" element={<ProductDetail />} /> {/* Route for product details */}
+          <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/signin" element={<AuthPage />} />
+          <Route path="/signup" element={<AuthPage />} />
         </Routes>
-      </div> 
-
-      {/* Login and SignUp modals */}
-      {isSignUpOpen && (
-        <SignUp isOpen={isSignUpOpen} onClose={closeModals} onRegisterComplete={openLogin} />
-      )}
-      {isLoginOpen && (
-        <Login isOpen={isLoginOpen} onClose={closeModals} onSignUp={openSignUp} />
-      )}
-
-      <ToastContainer />
+      </main>
+      <Footer />
+      <ToastContainer position="top-right" autoClose={2200} theme="dark" newestOnTop />
     </div>
   );
 };
 
 const WrappedApp = () => (
   <Router>
-    <App />
+    <ShopProvider>
+      <App />
+    </ShopProvider>
   </Router>
 );
 

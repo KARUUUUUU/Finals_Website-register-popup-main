@@ -1,0 +1,128 @@
+/* Drink product page: details left (shared with the merch product page), can scene right */
+.eh-pdp.eh-dd { --eh-page-bg: url('../Images/background.jpg'); }
+
+.eh-dd__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* ---------- The scene ----------
+   Laid out at the drinks page's real sizes (280x560 can, 220px stage) inside a
+   600x820 set, then scaled down as a whole so everything keeps its proportions.
+   The bottom fades out so the rocks never end in a hard edge. */
+.eh-dd__scene {
+  --dd-scale: 0.72;
+  position: relative;
+  min-height: 640px;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+}
+.eh-dd__set {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: 760px;
+  height: 820px;
+  transform: translateX(-50%) scale(var(--dd-scale));
+  transform-origin: 50% 100%;
+}
+
+.eh-dd__stage {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  height: 220px;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  z-index: 1;
+  transition: transform 0.7s, filter 0.7s;
+}
+
+.eh-dd__rock { position: absolute; pointer-events: none; transition: transform 0.7s; }
+.eh-dd__rock--left {
+  height: 380px;
+  left: 0;
+  bottom: -10px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%);
+  mask-image: linear-gradient(to right, transparent 0, #000 30%);
+}
+.eh-dd__rock--right {
+  height: 540px;
+  right: 10px;
+  bottom: -60px;
+  rotate: -25deg;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 25%);
+  mask-image: linear-gradient(to left, transparent 0, #000 25%);
+}
+
+/* The can: silver body + printed label band that slides round on hover */
+.eh-dd__can {
+  --left: 0px;
+  position: absolute;
+  left: 50%;
+  bottom: 190px;
+  width: 280px;
+  aspect-ratio: 2 / 4;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: url('../Images/mockup.png') 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url('../Images/mockup.png') 0 0 / 100% 100% no-repeat;
+  mask: url('../Images/mockup.png') 0 0 / 100% 100% no-repeat;
+  isolation: isolate;
+  filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.55));
+  transition: transform 0.7s;
+}
+.eh-dd__can::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 518px;
+  background: var(--url) var(--left) 0 / 280px 100% repeat-x;
+  border-bottom-left-radius: 50% 16px;
+  border-bottom-right-radius: 50% 16px;
+  mix-blend-mode: multiply;
+  transition: background-position 0.8s;
+}
+
+/* Hover: the can turns one full label width and lifts, the stage brightens,
+   the rocks drift apart */
+.eh-dd__scene:hover .eh-dd__can { --left: 280px; transform: translateX(-50%) translateY(-60px); }
+.eh-dd__scene:hover .eh-dd__stage { transform: translateX(-50%) scale(1.05); filter: brightness(1.25) saturate(1.2); }
+.eh-dd__scene:hover .eh-dd__rock--left { transform: translate(-50px, 40px); }
+.eh-dd__scene:hover .eh-dd__rock--right { transform: translate(50px, 40px); }
+
+.eh-dd__hint {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 3;
+  font-family: var(--eh-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--eh-muted);
+  transition: opacity 0.3s;
+}
+.eh-dd__scene:hover .eh-dd__hint { opacity: 0; }
+
+/* Clickable drink cards and panel name (link to this page) */
+a.eh-card__media { display: block; }
+a.eh-card__name { text-decoration: none; }
+
+@media (max-width: 1200px) {
+  .eh-dd__scene { --dd-scale: 0.7; min-height: 580px; }
+}
+@media (max-width: 900px) {
+  .eh-dd__grid { grid-template-columns: 1fr; }
+  .eh-dd__scene { order: -1; --dd-scale: 0.62; min-height: 510px; }
+}
+@media (max-width: 600px) {
+  .eh-dd__scene { --dd-scale: 0.5; min-height: 410px; }
+  .eh-dd__hint { display: none; }
+}

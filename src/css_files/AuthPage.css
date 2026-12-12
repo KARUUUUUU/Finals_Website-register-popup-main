@@ -1,0 +1,194 @@
+/* Sign in / Create account page */
+.eh-page.eh-auth { --eh-page-bg: url('../Images/background.jpg'); }
+
+.eh-auth__wrap {
+  width: min(1100px, 92vw);
+  margin: 0 auto;
+  min-height: calc(100vh - 220px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  padding: 24px 0 56px;
+}
+
+/* ---------- Brand side ---------- */
+.eh-auth__aside { display: grid; justify-items: start; gap: 14px; }
+.eh-auth__aside .eh-logo { margin-bottom: 6px; }
+.eh-auth__headline {
+  margin: 0;
+  font-family: var(--eh-display);
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  line-height: 1.12;
+  color: #fff;
+}
+.eh-auth__headline span { color: var(--eh-yellow); text-shadow: 0 0 18px rgba(255, 251, 0, 0.45); }
+.eh-auth__lede { margin: 0; max-width: 460px; color: var(--eh-muted); line-height: 1.65; }
+.eh-auth__perks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.eh-auth__perks li { display: flex; align-items: center; gap: 12px; color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; }
+.eh-auth__perks svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  color: var(--eh-cyan);
+  border: 1px solid var(--eh-line-strong);
+  background: rgba(0, 255, 246, 0.06);
+}
+
+/* ---------- Form card ---------- */
+.eh-auth__card {
+  position: relative;
+  padding: 26px 30px 28px;
+  overflow: hidden;
+}
+.eh-auth__back { margin-bottom: 18px; cursor: pointer; }
+.eh-auth__back:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.eh-auth__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--eh-line);
+  margin-bottom: 22px;
+}
+.eh-auth__tab {
+  padding: 12px 8px;
+  text-align: center;
+  text-decoration: none;
+  font-family: var(--eh-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--eh-muted);
+  transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.eh-auth__tab:hover { color: #fff; }
+.eh-auth__tab.is-on {
+  color: var(--eh-cyan);
+  background: rgba(0, 255, 246, 0.1);
+  box-shadow: inset 0 -2px 0 var(--eh-cyan);
+}
+.eh-auth__card.is-loading .eh-auth__tab:not(.is-on) { opacity: 0.4; cursor: not-allowed; }
+
+.eh-auth__title { margin: 0; font-family: var(--eh-display); font-size: 1.5rem; color: #fff; }
+.eh-auth__sub { margin: 6px 0 20px; color: var(--eh-muted); font-size: 0.92rem; }
+
+.eh-auth__fields { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+.eh-auth__field {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--eh-muted);
+}
+.eh-auth__field small { color: rgba(255, 255, 255, 0.38); font-size: 0.74rem; }
+.eh-auth__field input {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-family: var(--eh-body);
+  font-size: 0.95rem;
+  box-shadow: none;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.eh-auth__field input:focus { border-color: var(--eh-cyan); box-shadow: 0 0 0 1px var(--eh-cyan), 0 0 14px rgba(0, 255, 246, 0.2); }
+.eh-auth__fields:disabled input { opacity: 0.55; }
+
+.eh-auth__pw { position: relative; display: block; }
+.eh-auth__pw input { padding-right: 46px; }
+.eh-auth__eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--eh-muted);
+  cursor: pointer;
+}
+.eh-auth__eye:hover:not(:disabled) { color: var(--eh-cyan); }
+
+.eh-auth__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 0, 0, 0.55);
+  background: rgba(255, 0, 0, 0.1);
+  color: #ff8a8a;
+  font-size: 0.88rem;
+  animation: eh-auth-shake 0.4s;
+}
+.eh-auth__error svg { flex: none; margin-top: 2px; }
+
+.eh-auth__submit { margin-top: 20px; padding: 15px; }
+/* Keep the button lit while loading instead of the faded "disabled" look */
+.eh-auth__card.is-loading .eh-auth__submit:disabled { opacity: 1; cursor: progress; box-shadow: 0 0 22px rgba(255, 0, 0, 0.45); }
+
+.eh-auth__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+
+.eh-auth__switch { margin: 18px 0 0; text-align: center; color: var(--eh-muted); font-size: 0.88rem; }
+.eh-auth__switch a { color: var(--eh-cyan); text-decoration: none; }
+.eh-auth__switch a:hover { color: var(--eh-yellow); }
+
+/* Loading: a light sweeps along the top edge of the card */
+.eh-auth__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--eh-cyan), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  transition: opacity 0.2s;
+}
+.eh-auth__card.is-loading .eh-auth__progress { opacity: 1; animation: eh-auth-sweep 1.1s linear infinite; }
+
+.eh-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: eh-spin 0.7s linear infinite;
+}
+
+@keyframes eh-spin { to { transform: rotate(360deg); } }
+@keyframes eh-auth-sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@keyframes eh-auth-shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@media (max-width: 860px) {
+  .eh-auth__wrap { grid-template-columns: 1fr; min-height: 0; }
+  .eh-auth__card { order: -1; }
+  .eh-auth__aside { justify-items: center; text-align: center; }
+  .eh-auth__aside .eh-logo { display: none; }
+  .eh-auth__lede { margin: 0 auto; }
+}
+@media (max-width: 480px) {
+  .eh-auth__card { padding: 22px 18px 24px; }
+  .eh-auth__tab { font-size: 0.62rem; letter-spacing: 0.08em; padding: 12px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eh-spinner { animation-duration: 1.6s; }
+  .eh-auth__card.is-loading .eh-auth__progress { animation: none; }
+  .eh-auth__error { animation: none; }
+}

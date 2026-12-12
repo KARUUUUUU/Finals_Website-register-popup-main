@@ -1,111 +1,58 @@
-import React, { useEffect, useState } from 'react';
-import { FaLock } from 'react-icons/fa';
-import Login from './Login';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiPlus, FiZap } from 'react-icons/fi';
 import codeImage from '../Images/code.png';
-import can1Image from '../Images/can1.png';
-import can2Image from '../Images/can2.png';
-import can3Image from '../Images/can3.png';
-import can4Image from '../Images/can4.png';
-import can5Image from '../Images/can5.png';
-import can6Image from '../Images/can6.png';
-import can7Image from '../Images/can7.png';
-import can8Image from '../Images/can8.png';
-import can9Image from '../Images/can9.png';
-import can10Image from '../Images/can10.png';
 import rock2Image from '../Images/rock2.png';
 import rock3Image from '../Images/rock3.png';
 import stageImage from '../Images/stage.png';
+import beverages from '../data/beverages';
+import { useShop } from '../context/ShopContext';
+import { formatPrice } from '../api';
+import { DrinkCard } from './ProductCard';
 import '../css_files/Beverages.css';
 
-const MyComponent = () => {
+const Beverages = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [cart, setCart] = useState([]);
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
-  const [isLoginOpen, setLoginOpen] = useState(false);
-  
-  const isLoggedIn = localStorage.getItem('userName') !== null;
-
-  const contentData = [
-    {
-      description: 'Step into a futuristic world of energy with OSHEE Cyberpunk Lychee-Jasmine — a refreshing twist on traditional energy drinks. Featuring a captivating blend of lychee and jasmine flavors, this drink brings a unique and exotic taste that’s as daring as the bold black and yellow can it’s packed in.',
-      canImage: can1Image,
-    },
-    {
-      description: 'Unleash the electrifying energy of OSHEE Cyberpunk — the ultimate energy drink designed to fuel your inner cyberpunk warrior. With a bold and daring design inspired by the futuristic world of Cyberpunk 2077, this drink brings the energy you need to conquer the day with style. Packed with guarana for that extra kick and a sweet, nostalgic bubble gum flavor.',
-      canImage: can2Image,
-    },
-    {
-      description: 'This can of Rockstar Recovery is a bright yellow energy and hydration drink, designed to catch the eye. With a refreshing lemonade flavor, this non-carbonated drink offers electrolytes and only 10 calories per can, providing a quick boost and hydration in one.',
-      canImage: can3Image,
-    },
-    {
-      description: 'Unleash your energy with Rockstar Hardcore Apple! Packed in a sleek black can with bold green accents, this drink is designed for those who push limits. The tangy, crisp apple flavor hits hard, while the electrifying graphics reflect the intensity you crave.',
-      canImage: can4Image,
-    },
-    {
-      description: 'Get ready to ignite your day with Rockstar Energy Boom – Whipped & Orange! This vibrant can, wrapped in striking orange and yellow with bold black graphics, stands out as much as the bold taste inside. "BOOM" hits hard with creamy, whipped orange flavor and just the right amount of kick to keep you going.',
-      canImage: can5Image,
-    },
-    {
-      description: 'Power up with Rockstar XDURANCE – Blue Raz! This electrifying energy drink features a bold starburst design in vibrant purple and blue, signaling the burst of flavor and fuel inside. With the intense taste of Blue Raz and an energy blend crafted to keep you going, this drink is a must-have for those who push boundaries.',
-      canImage: can6Image,
-    },
-    {
-      description: 'Unleash unstoppable energy with C4 Ultimate Energy – WWE Edition! This sleek black can with bold metallic "C4" branding and gold accents is crafted for champions. Packed with the powerful "3X Tri-Stim Experience" and zero sugar, it delivers intense energy without compromise. Show your strength with the exclusive WWE logo and conquer every challenge in or out of the ring.',
-      canImage: can7Image,
-    },
-    {
-      description: 'Power up with PewDiePie Energy Drink – the ultimate fuel for fans and gamers alike! This bold red can, with eye-catching black and white design, is packed with intense flavor and energy to keep you going. With zero calories and a unique blend of natural and artificial flavors, PewDiePie Energy Drink gives you the boost you need to conquer anything, from gaming marathons to daily challenges.',
-      canImage: can8Image,
-    },
-    {
-      description: 'Introducing the Sour Chug Rug Energy Drink – an electrifying burst of sour and sweet crafted to fuel your wildest adventures! This bold energy drink brings a rush of power with every sip, wrapped in a can as eye-catching as it is delicious.',
-      canImage: can9Image,
-    },
-    {
-      description: 'Fuel up like a hero with GFUEL Sonic the Hedgehog Peach Rings — the ultimate energy drink inspired by the iconic blue blur himself! With every 16 oz can, you will experience the sweet, juicy flavor of peach rings blended into an energizing formula designed to give you that extra boost when you need it most.',
-      canImage: can10Image,
-    },
-  ];
+  // While a change animates: the drink we're turning away from, and which way the can turns
+  const [spin, setSpin] = useState(null);
+  const indexRef = useRef(0); // latest index, so quick repeated clicks each move one drink
+  const { openQuickAdd } = useShop();
+  const current = beverages[currentIndex];
+  const currentLine = { productId: current.id, name: current.name, price: current.price, image: current.canImage };
 
   useEffect(() => {
     document.body.classList.add('drinks-page');
-    return () => {
-      document.body.classList.remove('drinks-page');
-    };
+    return () => document.body.classList.remove('drinks-page');
   }, []);
 
-  const handleNextClick = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % contentData.length);
-  };
-
-  const handleAddToCart = (item) => {
-    if (isLoggedIn) {
-      setCart((prevCart) => [...prevCart, item]);
-    } else {
-      setShowLoginPrompt(true);
-      setTimeout(() => setShowLoginPrompt(false), 3000);
-      setLoginOpen(true);
-    }
-  };
-
-  const handleLoginSuccess = (name) => {
-    setLoginOpen(false);
-  };
-
-  const removeFromCart = (index) => {
-    setCart((prevCart) => prevCart.filter((_, i) => i !== index));
+  const go = (step) => {
+    const from = indexRef.current;
+    const next = (from + step + beverages.length) % beverages.length;
+    indexRef.current = next;
+    setSpin((s) => ({ from, dir: step > 0 ? 'next' : 'prev', n: (s?.n || 0) + 1 }));
+    setCurrentIndex(next);
   };
 
   return (
-    <div>
+    <div className="bev-page">
       {/* Header Section */}
-      <header>
+      <div className="bev-header">
         <div className="left">
           <h1>DRINKS</h1>
-          <p className="left-text">
-            {contentData[currentIndex].description}
-          </p>
+          <p className="left-text">{current.description}</p>
+          <div className="bev-feature">
+            <span className="bev-feature__count">{String(currentIndex + 1).padStart(2, '0')} / {beverages.length}</span>
+            <h2 className="bev-feature__name"><Link to={`/beverages/${current.id}`}>{current.name}</Link></h2>
+            <span className="eh-price bev-feature__price">{formatPrice(current.price)}</span>
+            <div className="bev-feature__buy">
+              <button className="eh-btn eh-btn--primary" onClick={() => openQuickAdd(currentLine)}>
+                <FiPlus /> Add to cart
+              </button>
+              <button className="eh-btn eh-btn--ghost" onClick={() => openQuickAdd(currentLine, 'buy')}>
+                <FiZap /> Buy now
+              </button>
+            </div>
+          </div>
         </div>
         <div className="author">
           <h3>OUR MENU</h3>
@@ -119,13 +66,26 @@ const MyComponent = () => {
           </div>
           <img src={codeImage} alt="Code" />
         </div>
-      </header>
+      </div>
 
       {/* Banner Section */}
       <div className="banner">
-        <div className="product">
-          <div className="soda" style={{ '--url': `url(${contentData[currentIndex].canImage})` }}></div>
-          <div className="soda" style={{ '--url': `url(${contentData[currentIndex].canImage})` }}></div>
+        <div
+          className={`product${spin && !spin.done ? ' is-spinning' : ''}`}
+          onMouseEnter={() => spin?.done && setSpin(null)}
+        >
+          <div className="soda" style={{ '--url': `url(${current.canImage})` }}></div>
+          <div className="soda" style={{ '--url': `url(${current.canImage})` }}></div>
+          {spin && (
+            // The old label slides out and the new one slides in, as if the can turns to the next drink.
+            // It stays on its last frame (identical to the can underneath) until the next hover.
+            <div
+              key={spin.n}
+              className={`soda soda--spin soda--spin-${spin.dir}`}
+              style={{ '--from': `url(${beverages[spin.from].canImage})`, '--to': `url(${current.canImage})` }}
+              onAnimationEnd={() => setSpin((s) => s && { ...s, done: true })}
+            ></div>
+          )}
         </div>
 
         <div className="rock">
@@ -133,62 +93,37 @@ const MyComponent = () => {
           <img src={rock2Image} alt="Rock 2" />
           <img src={rock3Image} alt="Rock 3" />
         </div>
+
+        {/* Previous / next drink */}
+        <button className="next-arrow prev-arrow" onClick={() => go(-1)} aria-label="Previous drink">
+          <svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M14 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <button className="next-arrow" onClick={() => go(1)} aria-label="Next drink">
+          <svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M10 6l6 6-6 6" />
+          </svg>
+        </button>
       </div>
 
-      {/* Next Arrow Button */}
-      <div className="next-arrow" onClick={handleNextClick}>
-        <svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M10 6l6 6-6 6" />
-        </svg>
-      </div>
-
-      {/* Product Cards */}
-      <div className="product-cards">
-        {contentData.map((product, index) => (
-          <div className="product-card" key={index}>
-            <img src={product.canImage} alt={`Can ${index + 1}`} />
-            <button 
-              className={`add-to-cart-btn ${!isLoggedIn ? 'disabled' : ''}`} 
-              onClick={() => handleAddToCart(`Can ${index + 1}`)}
-            >
-              {isLoggedIn ? (
-                <span className="plus-icon">+</span>
-              ) : (
-                <FaLock className="lock-icon" />
-              )}
-            </button>
+      {/* Full menu */}
+      <section className="eh-section bev-menu">
+        <div className="eh-container">
+          <div className="eh-section-head">
+            <div>
+              <span className="eh-kicker">Cold & charged</span>
+              <h2 className="eh-title">The full menu</h2>
+            </div>
+            <p className="eh-subtitle">Every can is served ice-cold in store or delivered chilled.</p>
           </div>
-        ))}
-      </div>
-
-      {/* Login Prompt */}
-      {showLoginPrompt && (
-        <div className="login-prompt">
-          Please login to add items to cart
+          <div className="eh-grid">
+            {beverages.map((drink) => <DrinkCard key={drink.id} drink={drink} />)}
+          </div>
         </div>
-      )}
-
-      {/* Floating Cart */}
-      <div className="floating-cart">
-        <h3>Your Cart</h3>
-        <ul className="cart-items">
-          {cart.map((item, index) => (
-            <li key={index}>
-              {item} <span className="remove-item" onClick={() => removeFromCart(index)}>Remove</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Login Modal */}
-      <Login 
-        isOpen={isLoginOpen}
-        onClose={() => setLoginOpen(false)}
-        onSignUp={() => {}}
-        onLoginSuccess={handleLoginSuccess}
-      />
+      </section>
     </div>
   );
 };
 
-export default MyComponent;
+export default Beverages;

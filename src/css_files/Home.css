@@ -1,102 +1,102 @@
-/* Full-screen container */
-.home-container {
-  position: relative;
-  width: 100vw; /* Full viewport width */
-  height: 100vh; /* Full viewport height */
-  background: url('https://cdnb.artstation.com/p/assets/images/images/029/948/465/large/kunyan-lu-56601.jpg?1599125519') no-repeat center center/cover;
-  background-size: cover; /* Ensures the background image always covers the entire container */
-  overflow: hidden; /* Prevents scrollbars from appearing */
-  z-index: 0; /* Ensures it's behind overlay and content */
-}
+/* Home page: the original full-screen typing hero, then shop sections. */
+.eh-home { background: var(--eh-bg); }
 
-/* Dark overlay effect */
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent black overlay */
-  z-index: 1; /* Ensures it's above the background image but below the content */
-}
-
-/* Content wrapper */
-.content {
+.eh-hero {
   position: relative;
-  z-index: 2;
+  min-height: min(100vh, 980px);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%; /* Makes the content take up the full height of the container */
-  color: white;
-  text-align: center;
+  background: url('https://cdnb.artstation.com/p/assets/images/images/029/948/465/large/kunyan-lu-56601.jpg?1599125519') no-repeat center center / cover;
+  overflow: hidden;
 }
-
-/* Main title styling */
-.main-title {
-  font-size: 4rem; /* Adjust the size as needed */
-  font-family: "Zen Dots", sans-serif; /* Ensure correct font-family */
-  color: #fff; /* Base color for the text */
-  text-transform: uppercase;
-  margin: 10px 0; /* Adjust margin as needed */
-}
-
-/* Cursor effect */
-.main-title::after {
-  content: ''; /* Add a pseudo-element for the cursor */
-  display: inline-block;
-  width: 10px; /* Adjust width of the cursor */
-  background-color: #ffffff; /* Cursor color */
-  animation: blink 0.7s infinite; /* Animation for blinking */
+.eh-hero__veil {
   position: absolute;
-  top: 0;
-  right: -15px; /* Adjust position to the right of the text */
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.6) 70%, var(--eh-bg) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
 }
-
-@keyframes blink {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
+.eh-hero__content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 5vw;
+  color: #fff;
 }
-
-/* Subheading styling */
-.sub-title {
-  font-family: "Open Sans", sans-serif; /* Ensure the correct font-family is applied */
-  font-optical-sizing: auto;
-  font-style: normal;
-  font-size: 1.5rem;
-  letter-spacing: 0.1em;
-  margin: 1rem 0;
-  color: #ffffff;
-}
-
-/* Button styling */
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
-}
-
-.enter-button:hover {
-  animation: pulse 1s infinite;
-}
-
-.enter-button {
-  padding: 0.8rem 2rem;
-  border: none;
-  background-color: #ff0000;
-  color: white;
-  font-size: 1rem;
-  cursor: pointer;
+.eh-hero__title {
+  font-family: var(--eh-display);
+  font-size: clamp(2.6rem, 8vw, 5.5rem);
   text-transform: uppercase;
-  border-radius: 5px;
-  transition: background-color 0.3s ease;
+  margin: 18px 0 8px;
+  min-height: 1.2em;
+  text-shadow: 0 0 18px rgba(255, 0, 0, 0.45);
+}
+.eh-hero__cursor {
+  display: inline-block;
+  width: 0.12em;
+  height: 0.85em;
+  margin-left: 0.08em;
+  background: #fff;
+  vertical-align: -0.05em;
+  animation: eh-blink 0.7s infinite;
+}
+@keyframes eh-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.eh-hero__sub {
+  font-family: var(--eh-body);
+  font-size: clamp(0.95rem, 1.8vw, 1.4rem);
+  letter-spacing: 0.1em;
+  font-weight: 400;
+  margin: 0 0 34px;
+  color: #fff;
+}
+.eh-hero__ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.eh-hero__ctas .eh-btn--primary:hover { animation: eh-pulse 1s infinite; }
+@keyframes eh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.eh-hero__scroll {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  color: var(--eh-cyan);
+  animation: eh-float 2s ease-in-out infinite;
+}
+@keyframes eh-float { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+
+.eh-perks {
+  border-top: 1px solid var(--eh-line);
+  border-bottom: 1px solid var(--eh-line);
+  background: linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 246, 0.05));
+}
+.eh-perks__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.eh-perk {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 28px 22px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.eh-perk:last-child { border-right: 0; }
+.eh-perk svg { color: var(--eh-red); flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.7)); margin-top: 2px; }
+.eh-perk h3 { font-family: var(--eh-display); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; margin: 0 0 6px; }
+.eh-perk p { margin: 0; color: var(--eh-muted); font-size: 0.85rem; line-height: 1.5; }
+@media (max-width: 900px) {
+  .eh-perks__grid { grid-template-columns: 1fr 1fr; }
+  .eh-perk:nth-child(2) { border-right: 0; }
+}
+@media (max-width: 520px) {
+  .eh-perks__grid { grid-template-columns: 1fr; }
+  .eh-perk { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 }
 
-.enter-button:hover {
-  background-color: #ff4d4d;
+.eh-promo {
+  position: relative;
+  padding: 80px 0;
+  background:
+    linear-gradient(90deg, rgba(7, 7, 11, 0.95) 0%, rgba(7, 7, 11, 0.7) 60%, rgba(7, 7, 11, 0.4) 100%),
+    url('https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/050def27-7f01-45d2-9104-1cf68d2c19e3/deh8prx-361d20f5-6227-4e70-a7fb-3f85e6d23531.jpg/v1/fill/w_1115,h_717,q_70,strp/sci_fi_cyberpunk_dumpling_shop__by_ggaburi73_deh8prx-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9ODIzIiwicGF0aCI6IlwvZlwvMDUwZGVmMjctN2YwMS00NWQyLTkxMDQtMWNmNjhkMmMxOWUzXC9kZWg4cHJ4LTM2MWQyMGY1LTYyMjctNGU3MC1hN2ZiLTNmODVlNmQyMzUzMS5qcGciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.QOkGtKJ4eRk5qCXzBpCMtIo2VLv5tgqXWPTMwmoM78Y') center / cover no-repeat;
+  border-top: 1px solid var(--eh-line);
+  border-bottom: 1px solid var(--eh-line);
 }
+.eh-promo__inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; }

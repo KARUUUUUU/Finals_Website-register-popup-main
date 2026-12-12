@@ -23,50 +23,56 @@ body.drinks-page {
     margin: 0;
 }
 
-header {
+.bev-header {
     width: min(1200px, 90vw);
     margin: auto;
     display: flex;
     justify-content: space-between;
     padding-top: 50px;
     height: 0px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* keep OUR MENU beside the title instead of dropping onto the rocks */
+    gap: 40px;
     color: white;
 }
 
-header h1 {
+.bev-header .left { min-width: 0; }
+
+.bev-header h1 {
     font-family: 'Zen Dots', sans-serif;
     color: white;
-    font-size: 10vw;
+    font-size: clamp(3.5rem, 10vw, 150px); /* capped so wide screens don't push OUR MENU off the row */
     line-height: 0.8em;
     margin-bottom: 100px; /* Adjust to give space between text and can */
 }
 
-header .author {
+.bev-header .author {
     text-align: right;
     display: flex;
     flex-direction: column;
     gap: 10px;
     color: white;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3; /* above the rocks */
 }
 
-header h3 {
+.bev-header h3 {
     font-family: "Open Sans", sans-serif;
     font-size: 3vw;
     color: white;
 }
 
-header .author div {
+.bev-header .author div {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-header .author div p:nth-child(2) {
+.bev-header .author div p:nth-child(2) {
     font-weight: 500;
 }
 
-header .author img {
+.bev-header .author img {
     width: 250px;
 }
 
@@ -80,7 +86,7 @@ header .author img {
     cursor: pointer;
     color: #ffffff;
     position: absolute;
-    top: 450px;  /* Adjust this value to place the arrow near rock 2 */
+    top: 400px;  /* inside .banner, which starts 50px down the page: same spot as before */
     right: 100px; /* Place it to the right of the rock 2 image */
 }
 
@@ -110,21 +116,37 @@ header .author img {
     transition: 0.7s;
 }
 
+/* The can: silver body (mockup.png) cut to a can shape by the same image as a mask.
+   The printed label is a separate layer (::before) on top, multiplied into the metal. */
 .soda {
     --left: 0px;
-    background: 
-        var(--url) var(--left),
-        url('../Images/mockup.png') 0 0; /* Adjust the image path */
-    background-size: auto 100%;
     width: 280px;
     aspect-ratio: 2 / 4;
-    background-blend-mode: multiply;
-    transition: 0.8s;
-    mask-image: url('../Images/mockup.png'); /* Adjust the image path */
-    mask-size: auto 100%;
+    background: url('../Images/mockup.png') 0 0 / 100% 100% no-repeat;
+    -webkit-mask: url('../Images/mockup.png') 0 0 / 100% 100% no-repeat;
+    mask: url('../Images/mockup.png') 0 0 / 100% 100% no-repeat;
+    isolation: isolate;
+    transition: opacity 0.8s;
     position: fixed; /* Added to make positioning consistent */
     bottom: 100px;
     left: 0; /* Aligning both soda cans to the same position */
+}
+
+/* Label: printed from just under the top rim to just above the base, like a real
+   can. Its bottom edge curves with the base, since the can is seen from slightly above.
+   Sliding it sideways (--left) is what makes the can look like it turns. */
+.soda::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15px;  /* right under the lid rim */
+    height: 518px; /* down to where the base shading starts */
+    background: var(--url) var(--left) 0 / 280px 100% repeat-x;
+    border-bottom-left-radius: 50% 16px;
+    border-bottom-right-radius: 50% 16px;
+    mix-blend-mode: multiply;
+    transition: background-position 0.8s;
 }
 
 .soda:nth-child(2) {
@@ -193,129 +215,215 @@ header .author img {
     transform: translateX(100px) translateY(100px);
 }
 
-/* Make the product cards smaller */
-.product-cards {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    gap: 50px;
-    padding: 20px;
-}
-
-.product-card {
-    width: 250px; /* Smaller width */
-    height: 350px; /* Smaller height */
-    background-color: #fff;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    overflow: hidden;
-    text-align: center;
+/* Current drink: name, price and add-to-cart under the description */
+.bev-feature {
+    margin: 22px 0 0 10px;
+    max-width: 340px;
+    padding: 16px 18px;
+    background: rgba(8, 8, 14, 0.75);
+    border: 1px solid rgba(0, 255, 246, 0.25);
+    border-left: 3px solid #ff0000;
     position: relative;
-    transition: transform 0.3s ease-in-out;
+    z-index: 5;
+}
+.bev-feature__count {
+    font-family: 'Zen Dots', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: #00fff6;
+}
+.bev-feature__name {
+    font-family: 'Zen Dots', sans-serif;
+    font-size: 1.05rem;
+    color: #fff;
+    margin: 8px 0 12px;
+    line-height: 1.3;
+}
+.bev-feature__buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.next-arrow { background: none; border: 0; z-index: 5; }
+
+.bev-menu { position: relative; z-index: 3; background: linear-gradient(180deg, rgba(7, 7, 11, 0) 0%, #07070b 18%); }
+.bev-menu .eh-section-head .eh-subtitle { margin: 0; }
+
+/* ---------- Tablets and phones ----------
+   The desktop scene places the rocks, can and arrow at fixed pixel positions,
+   which pile onto the text below ~1200px. Here the text flows on top and the
+   can stands on its stage underneath, with the side rocks removed. */
+@media (max-width: 1199px) {
+    body.drinks-page { padding-top: 40px; }
+
+    .bev-header {
+        height: auto;
+        padding-top: 50px;
+        position: relative;
+        z-index: 3;
+    }
+    .bev-header .left { width: 100%; }
+    .bev-header h1 { font-size: clamp(3rem, 13vw, 7.5rem); margin-bottom: 20px; }
+    .bev-header .author { display: none; }
+    .left-text { max-width: 620px; margin-left: 0; text-align: left; }
+    .bev-feature { margin-left: 0; max-width: 460px; }
+
+    .banner { margin-top: 0; height: 640px; }
+    .rock img:nth-child(2),
+    .rock img:nth-child(3) { display: none; }
+
+    .next-arrow { top: 42%; right: 4vw; }
+    .next-arrow svg { width: 96px; height: 96px; }
 }
 
-.product-card img {
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+@media (max-width: 600px) {
+    .banner { height: 500px; }
+    .product { bottom: 40px; transform: translateX(-50%) scale(0.72); transform-origin: 50% 100%; }
+    .rock img:nth-child(1) { height: 170px; }
+    .next-arrow { right: 2vw; }
+    .next-arrow svg { width: 72px; height: 72px; }
+    .bev-feature { max-width: none; }
 }
 
-/* Make the Add to Cart button a white plus sign at the bottom right of the card */
-.add-to-cart-btn {
-    background-color: rgb(0, 0, 0);
-    color: transparent;
-    width: 40px;
-    height: 40px;
-    border: none;
-    border-radius: 50%;
+/* Size the can to fit its banner on smaller screens */
+@media (max-width: 1199px) {
+    .bev-header { padding-top: 72px; }
+    .banner { height: 690px; }
+    .product { transform: translateX(-50%) scale(0.85); transform-origin: 50% 100%; }
+}
+@media (max-width: 600px) {
+    .bev-header { padding-top: 56px; }
+    .banner { height: 540px; }
+    .product { transform: translateX(-50%) scale(0.72); }
+}
+
+/* ---------- Full-bleed scene ----------
+   The café photo is smaller than wide screens and was tiling, leaving seams
+   down the left and across the middle: stretch it over the whole window instead. */
+body.drinks-page {
+    background-size: auto, auto, auto, cover;
+    background-position: 0 0, 0 0, 0 0, center;
+    background-repeat: repeat, repeat, repeat, no-repeat;
+    background-attachment: scroll, scroll, scroll, fixed;
+}
+
+/* Fade the hard edges of the rock cut-outs into the scene */
+.rock img:nth-child(2) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28%);
+    mask-image: linear-gradient(to right, transparent 0, #000 28%);
+}
+.rock img:nth-child(3) {
+    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 22%);
+    mask-image: linear-gradient(to left, transparent 0, #000 22%);
+}
+
+/* Melt the bottom of the scene (where the rocks are cut off) into the menu below.
+   ::before sits above the side rocks but under the stage and the can. */
+.banner::before {
+    content: '';
     position: absolute;
-    bottom: 10px;
-    right: 10px;
-    cursor: pointer;
-    font-size: 2em;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: background-color 0.3s, transform 0.3s;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 220px;
+    background: linear-gradient(180deg, rgba(7, 7, 11, 0) 0%, rgba(7, 7, 11, 0.85) 65%, #07070b 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+.bev-menu { background: #07070b; }
+.next-arrow svg { filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8)); }
+
+/* Wide screens: spread the scene out to the window edges instead of
+   keeping it in a 1200px column */
+@media (min-width: 1200px) {
+    .bev-header { width: min(1640px, 90vw); }
+    .rock img:nth-child(2) { left: clamp(0px, calc(270px - (100vw - 1440px) * 0.6), 270px); }
+    .rock img:nth-child(3) { right: clamp(40px, calc(240px - (100vw - 1440px) * 0.45), 240px); }
+    .next-arrow { right: clamp(24px, calc(100px - (100vw - 1440px) * 0.15), 100px); }
 }
 
-.add-to-cart-btn .plus-icon {
-    color: rgb(255, 255, 255);
-    font-size: 1.5em;
+/* Keep the drink panel in the same spot whatever the description length:
+   reserve room for the longest description (about 11 lines) */
+.left-text { min-height: calc(11 * 1.4em); line-height: 1.4em; }
+@media (max-width: 1199px) { .left-text { min-height: calc(6 * 1.4em); } }
+@media (max-width: 600px)  { .left-text { min-height: calc(11 * 1.4em); } }
+
+/* Hover: the stage used to drop 50px and get cut off by the bottom of the
+   scene. Keep it in place and let it pulse slightly instead. */
+.rock img:nth-child(1) { transform-origin: 50% 100%; }
+.banner:has(.product:hover) .rock img:nth-child(1) {
+    transform: translateX(-50%) scale(1.05);
+    filter: brightness(1.25) saturate(1.2); /* glows brighter without spilling past the scene edge */
 }
 
-.add-to-cart-btn .lock-icon {
-    color: rgb(255, 0, 0);
-    font-size: 0.8em;
+/* The drink panel keeps one size: fixed width, and room for a two-line name */
+.bev-feature { width: 340px; max-width: 100%; box-sizing: border-box; }
+.bev-feature__name {
+    min-height: calc(2 * 1.3em);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+@media (max-width: 1199px) { .bev-feature { width: 460px; } }
+
+/* ---------- Previous / next arrows, either side of the can ---------- */
+.next-arrow { right: auto; left: calc(50% + 160px); }
+.prev-arrow { left: auto; right: calc(50% + 160px); }
+
+@media (max-width: 1199px) {
+    .next-arrow { right: auto; left: calc(50% + 135px); }
+    .prev-arrow { left: auto; right: calc(50% + 135px); }
+}
+@media (max-width: 600px) {
+    .next-arrow { right: auto; left: calc(50% + 104px); }
+    .prev-arrow { left: auto; right: calc(50% + 104px); }
 }
 
-.product-card:hover .add-to-cart-btn {
-    transform: scale(1.1);
+/* Hover: turn the can exactly one full label width (280px) so it ends facing
+   front again. 500px stopped partway round, leaving the label off-centre. */
+.product:hover .soda:nth-child(1),
+.product:hover .soda:nth-child(2) { --left: 280px; }
+
+/* ---------- Switching drinks: the can turns to the next label ----------
+   Same trick as the hover: the label slides sideways around the can. During a
+   change the old label slides out while the new one slides in beside it. */
+.soda--spin { position: absolute; left: 0; opacity: 1; transition: none; }
+.soda--spin::before {
+    background:
+        var(--from) 0 0 / 280px 100% no-repeat,
+        var(--to) 280px 0 / 280px 100% no-repeat;
+    transition: none;
+    animation: soda-turn-next 0.8s ease-in-out forwards;
+}
+.soda--spin-prev::before { animation-name: soda-turn-prev; }
+
+@keyframes soda-turn-next {
+    from { background-position: 0 0, 280px 0; }
+    to   { background-position: -280px 0, 0 0; }
+}
+@keyframes soda-turn-prev {
+    from { background-position: 0 0, -280px 0; }
+    to   { background-position: 280px 0, 0 0; }
 }
 
-.add-to-cart-btn.disabled {
-    background-color: rgba(0, 0, 0, 0.8);
-    cursor: not-allowed;
+/* Hide the regular can while the turn plays (it already shows the new drink) */
+.product.is-spinning .soda:not(.soda--spin) { opacity: 0 !important; transition: none !important; }
+
+/* ---------- Bigger drink panel with Add to cart + Buy now ---------- */
+.bev-feature { width: 430px; padding: 22px 24px 24px; }
+.bev-feature__count { font-size: 0.75rem; }
+.bev-feature__name { font-size: 1.45rem; margin: 10px 0 12px; }
+.bev-feature .bev-feature__price { display: block; font-size: 1.7rem; margin-bottom: 16px; }
+.bev-feature__buy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bev-feature__buy .eh-btn { justify-content: center; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+@media (max-width: 1199px) { .bev-feature { width: 520px; } }
+@media (max-width: 600px) {
+    .bev-feature { padding: 18px; }
+    .bev-feature__name { font-size: 1.15rem; }
+    .bev-feature .bev-feature__price { font-size: 1.3rem; }
 }
 
-.add-to-cart-btn.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  pointer-events: none;
-}
+/* No leftover focus box on the arrows after a mouse click (keyboard focus still shows) */
+.next-arrow:focus:not(:focus-visible) { outline: none; }
 
-.login-prompt {
-  position: fixed;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255, 0, 0, 0.9);
-  color: white;
-  padding: 10px 20px;
-  border-radius: 4px;
-  z-index: 1000;
-  font-family: 'Zen Dots', sans-serif;
-  animation: fadeInOut 3s ease-in-out;
-  box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
-}
-
-@keyframes fadeInOut {
-  0% { opacity: 0; transform: translate(-50%, -20px); }
-  15% { opacity: 1; transform: translate(-50%, 0); }
-  85% { opacity: 1; transform: translate(-50%, 0); }
-  100% { opacity: 0; transform: translate(-50%, -20px); }
-}
-
-/* Floating Cart */
-.floating-cart {
-    position: fixed;
-    top: 40px;   /* Moves the cart 10px from the top */
-    left: 10px;  /* Moves the cart 10px from the left edge */
-    background-color: rgba(0, 0, 0, 0.7);  /* Semi-transparent background */
-    color: white;
-    padding: 15px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
-    z-index: 10;
-}
-
-.floating-cart h3 {
-    margin-bottom: 10px;
-    font-size: 1.5em;
-}
-
-.cart-items {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
-}
-
-.cart-items li {
-    margin: 5px 0;
-}
-
-.cart-items .remove-item {
-    cursor: pointer;
-    color: red;
-    font-size: 1.2em;
-    margin-left: 10px;
-}
+/* Drink name in the panel links to its product page */
+.bev-feature__name a { color: inherit; text-decoration: none; }
+.bev-feature__name a:hover { color: var(--eh-cyan); }

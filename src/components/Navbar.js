@@ -1,91 +1,113 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Navbar, Nav } from 'react-bootstrap';
-import { FaUser } from 'react-icons/fa';  // Import the user icon
-import Login from './Login';  // Import the Login modal component
-import SignUp from './Sign-up';  // Import the SignUp modal component
-import '../css_files/Navbar.css'; // Ensure the correct import
+import React, { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { FiShoppingBag, FiUser, FiMenu, FiX, FiChevronDown } from 'react-icons/fi';
+import { useShop } from '../context/ShopContext';
+import Logo from './Logo';
+
+const links = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/beverages', label: 'Drinks' },
+  { to: '/merchandise', label: 'Merch' },
+];
+// Locations live behind the logo: the brand links to /about-us.
 
 const CustomNavbar = () => {
-  const [isLoginOpen, setLoginOpen] = useState(false);
-  const [isSignUpOpen, setSignUpOpen] = useState(false);
-  const [userName, setUserName] = useState(localStorage.getItem('userName') || '');
-  const [showDropdown, setShowDropdown] = useState(false);
+  const { user, signOut, count, openCart, openLogin } = useShop();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
+  const location = useLocation();
 
-  const handleLoginClick = () => {
-    setLoginOpen(true);
-  };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const handleSignUpClick = () => {
-    setSignUpOpen(true);
-  };
+  // Close menus when the page changes or when clicking elsewhere.
+  useEffect(() => {
+    setMenuOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname]);
 
-  const handleCloseLogin = () => {
-    setLoginOpen(false);
-  };
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const onClick = (e) => {
+      if (accountRef.current && !accountRef.current.contains(e.target)) setAccountOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [accountOpen]);
 
-  const handleCloseSignUp = () => {
-    setSignUpOpen(false);
-  };
-
-  const handleLoginSuccess = (name) => {
-    setUserName(name);
-  };
-
-  const handleSignOut = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userName');
-    setUserName('');
-    setShowDropdown(false);
-  };
-
-  const toggleDropdown = () => {
-    setShowDropdown(!showDropdown);
-  };
+  const solid = scrolled || menuOpen || location.pathname !== '/';
 
   return (
     <>
-      <Navbar expand="lg">
-        <Navbar.Collapse id="basic-navbar-nav" className="justify-content-between">
-          <Nav className="nav-left">
-            <Nav.Link as={Link} to="/">Home</Nav.Link>
-            <Nav.Link as={Link} to="/beverages">Beverages</Nav.Link>
-            <Nav.Link as={Link} to="/merchandise">Merchandise</Nav.Link>
-          </Nav>
-          <Nav className="nav-right">
-            <div className="user-section">
-              {userName && (
-                <div className="user-dropdown">
-                  <div className="cyberpunk-username" onClick={toggleDropdown}>
-                    <FaUser size={16} className="user-icon" />
-                    <span>{userName}</span>
+      <nav className={`eh-nav ${solid ? 'eh-nav--solid' : ''}`}>
+        <div className="eh-nav__inner">
+          <NavLink
+            to="/about-us"
+            className={({ isActive }) => `eh-brand eh-brand--nav${isActive ? ' is-active' : ''}`}
+            aria-label="Extra Hours: our locations"
+            title="Our locations"
+          >
+            <Logo size={38} />
+            <span className="eh-brand__text">
+              <span className="eh-brand__name">EXTRA<span>.</span>HOURS</span>
+              <span className="eh-brand__tag">
+                <span className="eh-brand__tag-main">Cyber Café · Japan</span>
+                <span className="eh-brand__tag-alt">Find a café →</span>
+              </span>
+            </span>
+          </NavLink>
+
+          <div className={`eh-nav__links ${menuOpen ? 'eh-nav__links--open' : ''}`}>
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className="eh-nav__link">
+                {link.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="eh-nav__actions">
+            {user ? (
+              <div className="eh-account" ref={accountRef}>
+                <button className="eh-account__btn" onClick={() => setAccountOpen((o) => !o)} aria-expanded={accountOpen}>
+                  <FiUser size={16} />
+                  <span className="eh-account__name">{user.name}</span>
+                  <FiChevronDown size={14} />
+                </button>
+                {accountOpen && (
+                  <div className="eh-account__menu">
+                    <button onClick={() => { setAccountOpen(false); signOut(); }}>Sign out</button>
                   </div>
-                  {showDropdown && (
-                    <div className="dropdown-menu">
-                      <button onClick={handleSignOut}>Sign Out</button>
-                    </div>
-                  )}
-                </div>
-              )}
-              {!userName && (
-                <Nav.Link onClick={handleLoginClick}>
-                  <FaUser size={20} />
-                </Nav.Link>
-              )}
-            </div>
-          </Nav>
-        </Navbar.Collapse>
-      </Navbar>
-      
-      <Login 
-        isOpen={isLoginOpen} 
-        onClose={handleCloseLogin} 
-        onSignUp={handleSignUpClick}
-        onLoginSuccess={handleLoginSuccess}
-      />
-      <SignUp isOpen={isSignUpOpen} onClose={handleCloseSignUp} />
+                )}
+              </div>
+            ) : (
+              <button className="eh-icon-btn" onClick={openLogin} aria-label="Sign in" title="Sign in">
+                <FiUser size={18} />
+              </button>
+            )}
+
+            <button className="eh-icon-btn" onClick={openCart} aria-label={`Open cart, ${count} items`} title="Cart">
+              <FiShoppingBag size={18} />
+              {count > 0 && <span key={count} className="eh-badge eh-badge--bump">{count > 99 ? '99+' : count}</span>}
+            </button>
+
+            <button
+              className="eh-icon-btn eh-nav__toggle"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            >
+              {menuOpen ? <FiX size={18} /> : <FiMenu size={18} />}
+            </button>
+          </div>
+        </div>
+      </nav>
     </>
   );
-}
+};
 
 export default CustomNavbar;

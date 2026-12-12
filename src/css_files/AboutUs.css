@@ -229,3 +229,22 @@
         height: 200px; /* Adjusted height */
     }
 }
+
+/* ---------- Layout fixes: clear the fixed navbar, even card grid ---------- */
+.about-us-container { padding-top: calc(var(--eh-nav-h, 72px) + 16px); }
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+.cards-container .card { width: auto; }
+
+@media (max-width: 1000px) {
+    .cards-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    .cards-container { grid-template-columns: minmax(0, 1fr); }
+    .about-us-container .content { padding: 15px 16px; }
+    .AboutUs-title { margin-top: 10px; }
+    .store-locations-title { font-size: 1.8rem; }
+}
