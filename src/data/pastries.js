@@ -1,8 +1,10 @@
 // The pastry menu. `id` is what the cart stores as the productId.
-// Images are neon line drawings in public/Imagess/pastries; swap `image` for a photo any time.
+// Images: every pastry shows the shared placeholder for now. The neon line drawings are still in
+// public/Imagess/pastries; set a pastry's `image` to img('melon-pan') or a photo path to use one.
 // `color` tints the card glow, `pairsWith` is a drink id from data/beverages.js.
 
 const img = (file) => `/Imagess/pastries/${file}.svg`;
+const PLACEHOLDER = img('placeholder');
 
 const pastries = [
   {
@@ -10,7 +12,7 @@ const pastries = [
     name: 'Neon Melon Pan',
     category: 'Japanese bakes',
     price: 250,
-    image: img('melon-pan'),
+    image: PLACEHOLDER,
     color: '#1fe4ff',
     featured: true,
     pairsWith: 'bev-1',
@@ -22,7 +24,7 @@ const pastries = [
     name: 'Midnight Matcha Croissant',
     category: 'Viennoiserie',
     price: 380,
-    image: img('matcha-croissant'),
+    image: PLACEHOLDER,
     color: '#7dff6a',
     featured: true,
     pairsWith: 'bev-4',
@@ -34,7 +36,7 @@ const pastries = [
     name: 'Glitch Glazed Donut',
     category: 'Donuts',
     price: 290,
-    image: img('glitch-donut'),
+    image: PLACEHOLDER,
     color: '#ff3d9a',
     featured: true,
     pairsWith: 'bev-2',
@@ -46,7 +48,7 @@ const pastries = [
     name: 'Circuit Cinnamon Roll',
     category: 'Viennoiserie',
     price: 350,
-    image: img('circuit-cinnamon-roll'),
+    image: PLACEHOLDER,
     color: '#ffb020',
     featured: false,
     pairsWith: 'bev-5',
@@ -58,7 +60,7 @@ const pastries = [
     name: 'Taiyaki Overclock',
     category: 'Japanese bakes',
     price: 230,
-    image: img('taiyaki'),
+    image: PLACEHOLDER,
     color: '#ff6b3d',
     featured: false,
     pairsWith: 'bev-10',
@@ -70,7 +72,7 @@ const pastries = [
     name: 'Yuzu Cream Éclair',
     category: 'Cakes & choux',
     price: 390,
-    image: img('yuzu-eclair'),
+    image: PLACEHOLDER,
     color: '#ffe14d',
     featured: false,
     pairsWith: 'bev-3',
@@ -82,7 +84,7 @@ const pastries = [
     name: 'Sakura Mochi Donut',
     category: 'Donuts',
     price: 310,
-    image: img('sakura-mochi-donut'),
+    image: PLACEHOLDER,
     color: '#ff8fd1',
     featured: true,
     pairsWith: 'bev-1',
@@ -94,7 +96,7 @@ const pastries = [
     name: 'Black Sesame Macarons',
     category: 'Sweets',
     price: 420,
-    image: img('black-sesame-macaron'),
+    image: PLACEHOLDER,
     color: '#b98cff',
     featured: false,
     pairsWith: 'bev-6',
@@ -106,7 +108,7 @@ const pastries = [
     name: 'Miso Choco Chunk Cookie',
     category: 'Sweets',
     price: 220,
-    image: img('miso-choco-cookie'),
+    image: PLACEHOLDER,
     color: '#ffb86b',
     featured: false,
     pairsWith: 'bev-8',
@@ -118,7 +120,7 @@ const pastries = [
     name: 'Hojicha Roll Cake',
     category: 'Cakes & choux',
     price: 430,
-    image: img('hojicha-roll-cake'),
+    image: PLACEHOLDER,
     color: '#e0a060',
     featured: false,
     pairsWith: 'bev-7',
