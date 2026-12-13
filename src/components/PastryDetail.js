@@ -6,6 +6,7 @@ import beverages from '../data/beverages';
 import { formatPrice, FREE_DELIVERY_MIN } from '../api';
 import { useShop } from '../context/ShopContext';
 import { QtyStepper } from './CartParts';
+import { LogoLoader } from './Logo';
 import { PastryCard } from './ProductCard';
 import '../css_files/ProductDetail.css';
 import '../css_files/Pastries.css';
@@ -17,6 +18,7 @@ const PastryDetail = () => {
   const navigate = useNavigate();
   const { addItem, openCart, openQuickAdd, buyNow } = useShop();
   const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false); // waiting on the server to add to the cart
 
   const pastry = findPastry(id);
 
@@ -50,7 +52,10 @@ const PastryDetail = () => {
   // Add to cart opens the cart; Buy now skips the cart and checks out this pastry alone
   const add = async (thenCheckout) => {
     if (thenCheckout) return buyNow(line, quantity);
-    if (await addItem(line, quantity)) openCart();
+    setAdding(true);
+    const ok = await addItem(line, quantity);
+    setAdding(false);
+    if (ok) openCart();
   };
 
   return (
@@ -99,10 +104,10 @@ const PastryDetail = () => {
               </div>
             </div>
             <div className="eh-pdp__actions">
-              <button className="eh-btn eh-btn--primary" onClick={() => add(false)}>
-                <FiShoppingBag size={16} /> Add to cart
+              <button className="eh-btn eh-btn--primary" onClick={() => add(false)} disabled={adding}>
+                {adding ? <LogoLoader inline label="Adding…" /> : <><FiShoppingBag size={16} /> Add to cart</>}
               </button>
-              <button className="eh-btn eh-btn--ghost" onClick={() => add(true)}>
+              <button className="eh-btn eh-btn--ghost" onClick={() => add(true)} disabled={adding}>
                 <FiZap size={16} /> Buy now
               </button>
             </div>

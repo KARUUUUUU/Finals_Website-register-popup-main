@@ -72,15 +72,6 @@
 }
 .eh-shop__count { color: var(--eh-muted); font-size: 0.85rem; margin: 0 0 16px; }
 
-.eh-skeleton {
-  aspect-ratio: 3 / 4;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(0, 255, 246, 0.08) 50%, rgba(255, 255, 255, 0.04) 75%);
-  background-size: 200% 100%;
-  animation: eh-shimmer 1.3s infinite linear;
-  clip-path: var(--eh-cut);
-}
-@keyframes eh-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-
 @media (max-width: 600px) {
   .eh-shop__controls, .eh-search { width: 100%; }
   .eh-search input { width: 100%; }

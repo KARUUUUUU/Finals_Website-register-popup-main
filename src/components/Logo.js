@@ -27,4 +27,42 @@ const Logo = ({ size = 40, className = '' }) => (
   </svg>
 );
 
+// Loading mark: the logo's minute hand sweeps round from the 3. On the first lap it
+// wipes out every bit of rim and tick it passes; once it is back on the 3 the second
+// lap draws them back in behind it, and so on. Timings live in theme.css (eh-loader-*).
+// The rim path runs clockwise from the 3, and pathLength="1" lets CSS treat it as 0..1.
+const LoaderMark = ({ size }) => (
+  <svg
+    className="eh-logo eh-loader__mark"
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path className="eh-loader__rim" d={LOGO_OUTLINE} pathLength="1" strokeWidth="3" />
+    <path className="eh-loader__tick eh-loader__tick--6" d="M32 53v-4" strokeWidth="3" />
+    <path className="eh-loader__tick eh-loader__tick--9" d="M11 32h4" strokeWidth="3" />
+    <path d="M32 32L33.7 19.1" strokeWidth="5" />
+    <path className="eh-loader__hand" d="M32 32H52" strokeWidth="2.5" />
+    <circle cx="32" cy="32" r="3.2" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+// <LogoLoader label="Loading merch" />: a centred block for a page or panel that is waiting.
+// <LogoLoader inline label="Placing order…" />: a small mark plus text, for inside buttons.
+export const LogoLoader = ({ label = 'Loading', inline = false, size, className = '' }) => (
+  <span
+    className={`eh-loader ${inline ? 'eh-loader--inline' : 'eh-loader--block'} ${className}`}
+    role="status"
+    aria-live="polite"
+  >
+    <LoaderMark size={size || (inline ? 20 : 72)} />
+    {label && <span className="eh-loader__label">{label}</span>}
+  </span>
+);
+
 export default Logo;

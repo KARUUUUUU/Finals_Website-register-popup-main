@@ -4,10 +4,11 @@ import { FiShoppingBag, FiX } from 'react-icons/fi';
 import { useShop } from '../context/ShopContext';
 import { formatPrice } from '../api';
 import { CartLine, FreeDeliveryBar } from './CartParts';
+import { LogoLoader } from './Logo';
 
 // Slide-out mini cart, opened from the bag icon in the navbar.
 const CartDrawer = () => {
-  const { items, count, subtotal, cartOpen, closeCart } = useShop();
+  const { items, cartLoading, count, subtotal, cartOpen, closeCart } = useShop();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -36,7 +37,9 @@ const CartDrawer = () => {
         </div>
 
         <div className="eh-drawer__body">
-          {items.length === 0 ? (
+          {cartLoading ? (
+            <LogoLoader label="Loading your cart" />
+          ) : items.length === 0 ? (
             <div className="eh-empty">
               <FiShoppingBag size={44} />
               <h3>Your cart is empty</h3>

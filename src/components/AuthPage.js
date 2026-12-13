@@ -4,7 +4,7 @@ import axios from 'axios';
 import { FiEye, FiEyeOff, FiAlertTriangle, FiGift, FiPackage, FiZap, FiArrowLeft } from 'react-icons/fi';
 import { API_URL } from '../api';
 import { useShop } from '../context/ShopContext';
-import Logo from './Logo';
+import Logo, { LogoLoader } from './Logo';
 import '../css_files/AuthPage.css';
 
 // One page for both /signin and /signup. The two forms share a card with tabs,
@@ -198,7 +198,7 @@ const AuthPage = () => {
 
             <button type="submit" className="eh-btn eh-btn--primary eh-btn--block eh-auth__submit" disabled={loading}>
               {loading ? (
-                <><span className="eh-spinner" aria-hidden="true" /> {status}</>
+                <LogoLoader inline label={status} />
               ) : mode === 'signup' ? 'Create account' : 'Sign in'}
             </button>
             <p className="eh-auth__live" aria-live="polite">{status}</p>

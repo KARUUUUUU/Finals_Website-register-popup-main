@@ -3,6 +3,7 @@ import { FiX, FiShoppingCart, FiZap } from 'react-icons/fi';
 import { useShop } from '../context/ShopContext';
 import { formatPrice } from '../api';
 import { QtyStepper } from './CartParts';
+import { LogoLoader } from './Logo';
 import SafeImg from './SafeImg';
 
 // Centred popup opened by the "Add" buttons: pick a quantity, see the total, then add.
@@ -68,7 +69,7 @@ const QuickAddPanel = ({ product, mode, onClose }) => {
         </div>
       </div>
       <button className="eh-btn eh-btn--primary eh-quick__add" onClick={confirm} disabled={busy}>
-        {buying ? <><FiZap /> Buy now</> : <><FiShoppingCart /> Add to cart</>}
+        {busy ? <LogoLoader inline label="Adding…" /> : buying ? <><FiZap /> Buy now</> : <><FiShoppingCart /> Add to cart</>}
       </button>
     </div>
     </div>

@@ -5,6 +5,7 @@ import { FiTruck, FiMapPin, FiRefreshCw, FiShoppingBag, FiZap, FiStar, FiArrowLe
 import { API_URL, formatPrice, FREE_DELIVERY_MIN } from '../api';
 import { useShop } from '../context/ShopContext';
 import { QtyStepper } from './CartParts';
+import { LogoLoader } from './Logo';
 import SafeImg from './SafeImg';
 import { MerchCard, needsSize } from './ProductCard';
 import '../css_files/ProductDetail.css';
@@ -25,6 +26,7 @@ function ProductDetail() {
   const [size, setSize] = useState(DEFAULT_SIZE);
   const [color, setColor] = useState('black');
   const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false); // waiting on the server to add to the cart
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(null);
   const [sizeError, setSizeError] = useState(false);
@@ -49,7 +51,7 @@ function ProductDetail() {
   }, [id]);
 
   if (status === 'loading') {
-    return <div className="eh-page eh-pdp"><div className="eh-container"><div className="eh-pdp__loading" /></div></div>;
+    return <div className="eh-page eh-pdp"><div className="eh-container"><LogoLoader label="Loading product" className="eh-pdp__loading" /></div></div>;
   }
 
   if (status !== 'ready') {
@@ -87,7 +89,10 @@ function ProductDetail() {
     };
     // Buy now skips the cart and checks out this item alone
     if (thenGo) return buyNow(line, quantity);
-    if (await addItem(line, quantity)) openCart();
+    setAdding(true);
+    const ok = await addItem(line, quantity);
+    setAdding(false);
+    if (ok) openCart();
   };
 
   return (
@@ -193,10 +198,10 @@ function ProductDetail() {
               </div>
             </div>
             <div className="eh-pdp__actions">
-              <button className="eh-btn eh-btn--primary" onClick={() => add(false)}>
-                <FiShoppingBag size={16} /> Add to cart
+              <button className="eh-btn eh-btn--primary" onClick={() => add(false)} disabled={adding}>
+                {adding ? <LogoLoader inline label="Adding…" /> : <><FiShoppingBag size={16} /> Add to cart</>}
               </button>
-              <button className="eh-btn eh-btn--ghost" onClick={() => add(true)}>
+              <button className="eh-btn eh-btn--ghost" onClick={() => add(true)} disabled={adding}>
                 <FiZap size={16} /> Buy now
               </button>
             </div>

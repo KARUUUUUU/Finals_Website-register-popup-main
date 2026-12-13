@@ -4,10 +4,11 @@ import { FiShoppingBag, FiArrowLeft } from 'react-icons/fi';
 import { useShop } from '../context/ShopContext';
 import { formatPrice } from '../api';
 import { CartLine, FreeDeliveryBar } from './CartParts';
+import { LogoLoader } from './Logo';
 import '../css_files/Cart.css';
 
 const Cart = () => {
-  const { items, count, subtotal, clearCart } = useShop();
+  const { items, cartLoading, count, subtotal, clearCart } = useShop();
 
   return (
     <div className="eh-page eh-cartpage">
@@ -15,7 +16,9 @@ const Cart = () => {
         <span className="eh-kicker">{count} {count === 1 ? 'item' : 'items'}</span>
         <h1 className="eh-title">Your cart</h1>
 
-        {items.length === 0 ? (
+        {cartLoading ? (
+          <LogoLoader label="Loading your cart" />
+        ) : items.length === 0 ? (
           <div className="eh-panel eh-empty">
             <FiShoppingBag size={48} />
             <h3>Your cart is empty</h3>

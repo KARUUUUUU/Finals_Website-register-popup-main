@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FiSearch } from 'react-icons/fi';
 import { API_URL } from '../api';
 import { MerchCard } from './ProductCard';
+import { LogoLoader } from './Logo';
 import FilterMenu from './FilterMenu';
 import '../css_files/Merchandise.css';
 
@@ -69,7 +70,7 @@ const Merchandise = () => {
         )}
 
         {status === 'loading' && (
-          <div className="eh-grid">{Array.from({ length: 8 }, (_, i) => <div key={i} className="eh-skeleton" />)}</div>
+          <LogoLoader label="Loading merch" />
         )}
 
         {status === 'error' && (

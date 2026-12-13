@@ -835,3 +835,74 @@ body.drinks-page::before { animation-name: eh-breathe-soft; opacity: 0.08; }
 @media (prefers-reduced-motion: reduce) {
   .eh-logo__minute, .eh-brand--nav .eh-brand__tag > span { transition: none; }
 }
+
+/* ---------- Loader: the logo's minute hand laps the clock ----------
+   One cycle is two laps of the hand (each lap is half the cycle):
+   lap 1 erases the rim and ticks as the hand reaches them, lap 2 draws them back.
+   The rim covers 277.5deg of the 360 (3 round to just past 12), so in the cycle it is
+   swept from 0% to 38.54% on lap 1 and from 50% to 88.54% on lap 2; the 6 o'clock tick
+   is passed at 12.5% / 62.5% and the 9 o'clock tick at 25% / 75%.
+   Everything runs linear so the wipe stays glued to the hand. */
+.eh-loader { --eh-loader-cycle: 2.8s; }
+.eh-loader--block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 46vh;
+  padding: 48px 0;
+}
+.eh-loader--inline { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
+.eh-loader--inline .eh-loader__mark {
+  color: currentColor;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.eh-loader__label {
+  font-family: 'Zen Dots', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(31, 228, 255, 0.8);
+}
+.eh-loader--inline .eh-loader__label { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+
+.eh-loader__rim {
+  stroke-dasharray: 1 2;
+  animation: eh-loader-rim var(--eh-loader-cycle) linear infinite;
+}
+.eh-loader__tick { opacity: 0.7; animation: var(--eh-loader-cycle) linear infinite; }
+.eh-loader__tick--6 { animation-name: eh-loader-tick-6; }
+.eh-loader__tick--9 { animation-name: eh-loader-tick-9; }
+.eh-loader__hand {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: eh-loader-hand var(--eh-loader-cycle) linear infinite;
+}
+
+@keyframes eh-loader-hand { from { transform: rotate(0deg); } to { transform: rotate(720deg); } }
+/* dashoffset 0 = whole rim; sliding to -1 wipes it from the 3 onwards; restarting at +1
+   and sliding back to 0 redraws it from the 3. The extra .05 keeps the round cap from
+   leaving a dot behind while the rim is fully gone. */
+@keyframes eh-loader-rim {
+  0%      { stroke-dashoffset: 0; }
+  38.54%  { stroke-dashoffset: -1; }
+  38.55%, 49.99% { stroke-dashoffset: -1.05; }
+  50%     { stroke-dashoffset: 1.05; }
+  50.01%  { stroke-dashoffset: 1; }
+  88.54%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes eh-loader-tick-6 {
+  0%, 12.4%     { opacity: 0.7; }
+  12.6%, 62.4%  { opacity: 0; }
+  62.6%, 100%   { opacity: 0.7; }
+}
+@keyframes eh-loader-tick-9 {
+  0%, 24.9%     { opacity: 0.7; }
+  25.1%, 74.9%  { opacity: 0; }
+  75.1%, 100%   { opacity: 0.7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eh-loader { --eh-loader-cycle: 6s; }
+}

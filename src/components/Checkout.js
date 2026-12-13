@@ -6,6 +6,7 @@ import { FiCheckCircle, FiLock, FiMapPin, FiTruck, FiZap, FiShoppingBag } from '
 import { useShop } from '../context/ShopContext';
 import { API_URL, formatPrice, FREE_DELIVERY_MIN, DELIVERY_FEE } from '../api';
 import SafeImg from './SafeImg';
+import { LogoLoader } from './Logo';
 import '../css_files/Cart.css';
 
 const STORES = [
@@ -16,7 +17,7 @@ const STORES = [
 ];
 
 const Checkout = () => {
-  const { user, items: cartItems, count: cartCount, clearCart, openLogin, openSignUp } = useShop();
+  const { user, items: cartItems, cartLoading, count: cartCount, clearCart, openLogin, openSignUp } = useShop();
   const location = useLocation();
   const navigate = useNavigate();
   // Buy now sends a single item in the page state; otherwise this checks out the cart.
@@ -86,6 +87,15 @@ const Checkout = () => {
             </div>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // A signed-in cart is still on its way: wait for it rather than saying it is empty.
+  if (!isBuyNow && cartLoading) {
+    return (
+      <div className="eh-page eh-cartpage">
+        <div className="eh-container"><LogoLoader label="Loading your cart" /></div>
       </div>
     );
   }
@@ -179,7 +189,7 @@ const Checkout = () => {
               </div>
 
               <button type="submit" className="eh-btn eh-btn--primary eh-btn--block eh-checkout__submit" disabled={placing}>
-                {placing ? 'Placing order…' : `Place order · ${formatPrice(total)}`}
+                {placing ? <LogoLoader inline label="Placing order…" /> : `Place order · ${formatPrice(total)}`}
               </button>
             </form>
           )}

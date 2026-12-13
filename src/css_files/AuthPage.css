@@ -158,17 +158,6 @@
 }
 .eh-auth__card.is-loading .eh-auth__progress { opacity: 1; animation: eh-auth-sweep 1.1s linear infinite; }
 
-.eh-spinner {
-  display: inline-block;
-  width: 15px;
-  height: 15px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: eh-spin 0.7s linear infinite;
-}
-
-@keyframes eh-spin { to { transform: rotate(360deg); } }
 @keyframes eh-auth-sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 @keyframes eh-auth-shake {
   0%, 100% { transform: none; }
@@ -188,7 +177,6 @@
   .eh-auth__tab { font-size: 0.62rem; letter-spacing: 0.08em; padding: 12px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .eh-spinner { animation-duration: 1.6s; }
   .eh-auth__card.is-loading .eh-auth__progress { animation: none; }
   .eh-auth__error { animation: none; }
 }

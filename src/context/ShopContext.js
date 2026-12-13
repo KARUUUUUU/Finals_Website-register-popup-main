@@ -42,6 +42,9 @@ const lineKey = (productId, size) => `${productId}|${size || ''}`;
 export function ShopProvider({ children }) {
   const [user, setUser] = useState(readUser);
   const [items, setItems] = useState(() => (readUser() ? [] : readGuestCart()));
+  // True while a signed-in account's cart is being fetched, so pages can show the loader
+  // instead of briefly saying the cart is empty.
+  const [cartLoading, setCartLoading] = useState(() => Boolean(readUser()));
   const [cartOpen, setCartOpen] = useState(false);
   const [quickAdd, setQuickAdd] = useState(null); // { product, mode: 'add' | 'buy', key }: the quantity popup
 
@@ -57,7 +60,14 @@ export function ShopProvider({ children }) {
 
   // Load the account's cart on start-up and whenever someone signs in.
   useEffect(() => {
-    if (user) fetchServerCart(user.id).catch(() => toast.error('Could not load your cart'));
+    if (!user) {
+      setCartLoading(false);
+      return;
+    }
+    setCartLoading(true);
+    fetchServerCart(user.id)
+      .catch(() => toast.error('Could not load your cart'))
+      .finally(() => setCartLoading(false));
   }, [user, fetchServerCart]);
 
   const navigate = useNavigate();
@@ -179,7 +189,7 @@ export function ShopProvider({ children }) {
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
     return {
       user, signOut,
-      items, count, subtotal, addItem, updateQuantity, removeItem, clearCart, buyNow,
+      items, cartLoading, count, subtotal, addItem, updateQuantity, removeItem, clearCart, buyNow,
       cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
       completeSignIn,
       openLogin: () => goToAuth('/signin'), openSignUp: () => goToAuth('/signup'),
@@ -187,7 +197,7 @@ export function ShopProvider({ children }) {
       openQuickAdd: (product, mode = 'add') => setQuickAdd({ product, mode, key: Date.now() }),
       closeQuickAdd: () => setQuickAdd(null),
     };
-  }, [user, signOut, items, addItem, updateQuantity, removeItem, clearCart, cartOpen, quickAdd, completeSignIn, goToAuth, buyNow]);
+  }, [user, signOut, items, cartLoading, addItem, updateQuantity, removeItem, clearCart, cartOpen, quickAdd, completeSignIn, goToAuth, buyNow]);
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }
